@@ -1,10 +1,10 @@
 # User Interface Guide
 
-The terminal interface is built with Lanterna. `LogbookUI` makes the screens,
-`Layouts` places their parts, `LogbookTheme` sets colors, and `LogTable` shows
-selectable logs.
+The terminal interface is built with Lanterna. Its Java code is now in two
+files: `LogbookUI.java` contains the screens, layout managers, and theme, while
+`LogTable.java` displays selectable logs.
 
-## `src/com/logbook/ui/LogbookUI.java`
+## `src/com/logbook/LogbookUI.java`
 
 Main controller for the terminal screens. It opens the alternate terminal
 screen, handles keys, builds each page inside a full-screen border, and calls
@@ -34,9 +34,12 @@ Private Lanterna GUI class used to handle app-wide keys.
 
 - `show(View view)` builds and displays the requested screen, then sets its
   initial keyboard focus.
-- `buildHome()` creates the centered ASCII `LOGBOOK` banner, tagline, divider,
-  main menu, and keyboard hint. The banner is drawn with Lanterna graphics and
+- `buildHome()` creates the centered `LOGBOOK` banner, tagline, divider, main
+  menu, and keyboard hint. The banner is drawn with Lanterna graphics and
   adjusts for smaller terminals.
+- `HomeBanner` is the custom Lanterna component for the home wordmark. Its
+  renderer measures the banner and draws its logo, tagline, and compact
+  fallback with `TextGUIGraphics`.
 - `buildCreate()` creates the title and content form and saves a new log.
 - `buildView()` creates the log list and read-only details pane. Selecting a
   row updates the details.
@@ -71,9 +74,9 @@ Private Lanterna GUI class used to handle app-wide keys.
   the selected log and delete button. `showConfirm` asks for final confirmation
   and performs the deletion.
 
-## `src/com/logbook/ui/LogTable.java`
+## `src/com/logbook/LogTable.java`
 
-Lanterna table that displays log IDs, titles, and update dates. It keeps the
+Lanterna table that displays log IDs, titles, and creation dates. It keeps the
 matching log records so the UI can read the selected log.
 
 - `LogTable(Runnable onSelectionChange)` creates the table and stores what to
@@ -89,7 +92,7 @@ matching log records so the UI can read the selected log.
 - `oneLine(String text)` makes a title fit on one table row.
 - `formatDate(String timestamp)` shortens the date shown in the table.
 
-## `src/com/logbook/ui/LogbookTheme.java`
+## Nested `LogbookTheme` in `src/com/logbook/LogbookUI.java`
 
 Defines the Lanterna theme: black background, white text, and bright blue
 selection text on a navy background.
@@ -103,7 +106,7 @@ selection text on a navy background.
   String bg, String sgr)` stores a component's foreground, background, and
   text style.
 
-## `src/com/logbook/ui/Layouts.java`
+## Nested `Layouts` in `src/com/logbook/LogbookUI.java`
 
 Contains small Lanterna layout managers that position UI components.
 

@@ -1,6 +1,10 @@
 package com.logbook;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,16 +12,93 @@ public class Operations {
 
     // Create logs table
     public void createLogsTable() throws SQLException {
-        String sql = """
-            CREATE TABLE IF NOT EXISTS logs (
+        Connection connection = DatabaseManager.getConnection();
+        boolean previousAutoCommit = connection.getAutoCommit();
+        if (previousAutoCommit) {
+            connection.setAutoCommit(false);
+        }
+        SQLException failure = null;
+        try (Statement statement = connection.createStatement()) {
+            if (!tableExists(connection, "logs")) {
+                statement.execute(createLogsSql("logs"));
+            } else if (tableHasColumn(connection, "updated_at")) {
+                if (tableExists(connection, "logs_recreated")) {
+                    throw new SQLException(
+                        "Cannot migrate logs: reserved migration table exists.");
+                }
+                statement.execute(createLogsSql("logs_recreated"));
+                statement.executeUpdate("""
+                    INSERT INTO logs_recreated (id, title, content, created_at)
+                    SELECT id, title, content,
+                           COALESCE(created_at, CURRENT_TIMESTAMP)
+                    FROM logs
+                    """);
+                statement.execute("DROP TABLE logs");
+                statement.execute("ALTER TABLE logs_recreated RENAME TO logs");
+            }
+            if (previousAutoCommit) {
+                connection.commit();
+            }
+        } catch (SQLException e) {
+            failure = e;
+            if (previousAutoCommit) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+            }
+            throw e;
+        } finally {
+            if (previousAutoCommit) {
+                try {
+                    connection.setAutoCommit(true);
+                } catch (SQLException restoreError) {
+                    if (failure != null) {
+                        failure.addSuppressed(restoreError);
+                    } else {
+                        throw restoreError;
+                    }
+                }
+            }
+        }
+    }
+
+    private static String createLogsSql(String tableName) {
+        return """
+            CREATE TABLE %s (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 title TEXT NOT NULL,
                 content TEXT,
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
-            """;
-        DatabaseManager.executeSQL(sql);
+            """.formatted(tableName);
+    }
+
+    private static boolean tableExists(Connection connection, String name)
+            throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("""
+                SELECT 1 FROM sqlite_master
+                WHERE type = 'table' AND name = ? COLLATE NOCASE
+                """)) {
+            statement.setString(1, name);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next();
+            }
+        }
+    }
+
+    private static boolean tableHasColumn(Connection connection, String name)
+            throws SQLException {
+        try (Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery("PRAGMA table_info(logs)")) {
+            while (rows.next()) {
+                if (name.equalsIgnoreCase(rows.getString("name"))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // Single log row returned to the UI
@@ -26,15 +107,12 @@ public class Operations {
         public final String title;
         public final String content;
         public final String createdAt;
-        public final String updatedAt;
 
-        public LogEntry(int id, String title, String content,
-                        String createdAt, String updatedAt) {
+        public LogEntry(int id, String title, String content, String createdAt) {
             this.id = id;
             this.title = title;
             this.content = content == null ? "" : content;
             this.createdAt = createdAt == null ? "" : createdAt;
-            this.updatedAt = updatedAt == null ? "" : updatedAt;
         }
     }
 
@@ -77,7 +155,7 @@ public class Operations {
         // View all logs
         public List<LogEntry> viewLogs() throws SQLException {
             String sql = """
-                SELECT * FROM logs
+                SELECT id, title, content, created_at FROM logs
                 ORDER BY created_at DESC, id DESC
                 """;
             List<LogEntry> logs = new ArrayList<>();
@@ -92,8 +170,7 @@ public class Operations {
                         rs.getInt("id"),
                         rs.getString("title"),
                         rs.getString("content"),
-                        rs.getString("created_at"),
-                        rs.getString("updated_at")
+                        rs.getString("created_at")
                     ));
                 }
             }
@@ -102,7 +179,10 @@ public class Operations {
 
         // Get a single log by ID
         public LogEntry getLog(int id) throws SQLException {
-            String sql = "SELECT * FROM logs WHERE id = ?";
+            String sql = """
+                SELECT id, title, content, created_at
+                FROM logs WHERE id = ?
+                """;
             try (PreparedStatement ps =
                      DatabaseManager.getConnection()
                          .prepareStatement(sql)) {
@@ -113,8 +193,7 @@ public class Operations {
                             rs.getInt("id"),
                             rs.getString("title"),
                             rs.getString("content"),
-                            rs.getString("created_at"),
-                            rs.getString("updated_at")
+                            rs.getString("created_at")
                         );
                     }
                 }

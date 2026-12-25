@@ -1,4 +1,4 @@
-package com.logbook.ui;
+package com.logbook;
 
 import com.googlecode.lanterna.gui2.Interactable;
 import com.googlecode.lanterna.gui2.table.Table;
@@ -16,7 +16,7 @@ final class LogTable extends Table<String> {
     private int lastSelectedRow = -1;
 
     LogTable(Runnable onSelectionChange) {
-        super("ID", "TITLE", "UPDATED");
+        super("ID", "TITLE", "CREATED");
         this.onSelectionChange = onSelectionChange;
         setSelectAction(() -> {
             notifyIfChanged();
@@ -41,7 +41,7 @@ final class LogTable extends Table<String> {
             getTableModel().addRow(
                 String.valueOf(log.id),
                 oneLine(log.title),
-                formatDate(log.updatedAt)
+                formatDate(log.createdAt)
             );
         }
         lastSelectedRow = -1;
