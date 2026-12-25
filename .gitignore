@@ -1,14 +1,6 @@
-# Compiled Java classes
+.DS_Store
 out/
 *.class
-
-# SQLite database files
 data/*.db
 data/*.db-shm
 data/*.db-wal
-
-# Editor and OS files
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db

@@ -1,165 +1,65 @@
 # Developer Logbook
 
-A simple Java 21 terminal diary application for developers to record daily programming activities, save notes, and view previous entries.
+Developer Logbook is a personal project I am starting to build: a terminal application for keeping a development diary. I want to use it to record what I worked on, what I learned, and any challenges I ran into.
 
-The application uses SQLite for persistent local storage and Lanterna for its terminal user interface.
+The project is at its starting point. The source layout and dependency JARs are in place, but the application features have not been implemented yet.
 
-## Technology Stack
+## Goals
 
-- **Java 21** – Main programming language
-- **JDK (`javac` and `java`)** – Compile and run the application
-- **JAR files** – Manually managed external dependencies
-- **Lanterna** – Terminal user interface (TUI)
-- **SQLite** – Local database
-- **SQLite JDBC** – Java/database connectivity
-- **Git and GitHub** – Version control and project hosting
-- **Zed** – Code editor
+- Manage projects and keep journal entries under each project.
+- Record progress, challenges, and a development stage for each entry.
+- Browse and search older entries.
+- Save data locally so it is available the next time the app runs.
+- Make the interface comfortable to use from the keyboard.
 
-**Note:** This project does not use Maven, Gradle, or any other build management tool. External dependencies are downloaded and managed manually.
+## Planned interface
 
-## Features (Initial Version)
+The app will use a full-screen terminal workspace instead of a numbered menu. The planned interface uses a black background, with a project list on the left, a journal view and editor in the center, optional project details on the right, and a status and command line at the bottom.
 
-1. **Add Entry** – Write and save a diary entry.
-2. **View Entries** – Display previously saved diary entries.
-3. **Exit** – Close the application safely.
+Keyboard interaction will take inspiration from Neovim, with normal, insert, and command modes. Planned keys include `j`/`k` for moving through lists, `h`/`l` or `Tab` for switching panels, `i` for editing, `n` for a new entry, `/` for search, and `:` for commands.
 
-## Project Structure
+## Technology
 
-```text
-developer-logbook/
-│
-├── lib/                      # External JAR dependencies
-│   ├── lanterna.jar
-│   └── sqlite-jdbc.jar
-│
-├── src/
-│   └── com/
-│       └── logbook/
-│           ├── Main.java
-│           ├── Database.java
-│           ├── DiaryEntry.java
-│           ├── DiaryManager.java
-│           └── UI.java
-│
-├── out/                      # Compiled Java classes
-├── data/                     # SQLite database
-│   └── developer-logbook.db
-│
-├── run.sh                    # Linux/macOS run script
-├── run.bat                   # Windows run script
-├── .gitignore
-└── README.md
-```
+- Java 17 or newer
+- Lanterna for the terminal user interface
+- SQLite for local storage
+- SQLite JDBC for connecting Java to SQLite
 
-## Dependencies
+I plan to manage the dependency JAR files manually in `lib/`, without Maven or Gradle.
 
-Download the required JAR files and place them inside the `lib/` directory.
+## Planned features
 
-- **Lanterna:** https://github.com/mabe02/lanterna/releases
-- **SQLite JDBC:** https://github.com/xerial/sqlite-jdbc/releases
+### Projects
 
-The JAR files are managed manually and are not downloaded automatically.
+- Create, view, rename, and delete projects.
 
-## Building and Running
+### Journal entries
 
-The project uses `javac` to compile Java source files and `java` to execute the application.
+- Create, edit, view, and delete entries.
+- Store a title, date, progress, challenges, and development stage.
+- Browse entries from earlier days.
 
-### Linux/macOS
+### Search
 
-Run the application using:
+- Search entry titles and content.
+- Filter by project, date, and development stage.
 
-```bash
-./run.sh
-```
+### Local data
 
-If necessary, make the script executable first:
+Project and journal data will be stored in a SQLite database under `data/`.
 
-```bash
-chmod +x run.sh
-```
+## Development plan
 
-### Windows
+I plan to build the project in small steps:
 
-Run the application using:
+1. Set up the Java source tree and dependency JARs.
+2. Create a basic Lanterna workspace and keyboard navigation.
+3. Add normal, insert, and command modes.
+4. Add project and journal entry features.
+5. Connect the application to SQLite.
+6. Add search and filters.
+7. Test the application and document how to build and run it.
 
-```cmd
-run.bat
-```
+## Project structure
 
-### Manual Compilation
-
-If you prefer to compile manually:
-
-```bash
-javac -cp "lib/*" -d out src/com/logbook/*.java
-```
-
-### Manual Execution
-
-Linux/macOS:
-
-```bash
-java -cp "out:lib/*" com.logbook.Main
-```
-
-Windows:
-
-```cmd
-java -cp "out;lib/*" com.logbook.Main
-```
-
-The run scripts automatically compile the source files before starting the application. Execution only proceeds if compilation succeeds.
-
-## Database Design
-
-**Database file:** `data/developer-logbook.db`
-
-**Table:** `diary`
-
-| Column | Type | Description |
-|---|---|---|
-| `log_id` | INTEGER PRIMARY KEY AUTOINCREMENT | Unique entry ID |
-| `date` | TIMESTAMP | Entry creation date and time |
-| `content` | TEXT NOT NULL | Diary entry content |
-
-The database and table will be initialized automatically when database functionality is implemented.
-
-## Java Class Responsibilities
-
-| Class | Responsibility |
-|---|---|
-| `Main.java` | Application entry point |
-| `Database.java` | SQLite connection and table initialization |
-| `DiaryEntry.java` | Represents a diary entry |
-| `DiaryManager.java` | Handles adding and retrieving entries |
-| `UI.java` | Displays the terminal interface and handles user interaction |
-
-## Development Roadmap
-
-1. Project setup and JAR dependency configuration.
-2. Implement SQLite database connection.
-3. Create the diary table.
-4. Implement adding diary entries.
-5. Implement viewing saved entries.
-6. Build the Lanterna terminal interface.
-7. Integrate all application components.
-8. Test, debug, and document the application.
-
-## Learning Objectives
-
-Through this project, the goal is to understand:
-
-- Java fundamentals and object-oriented programming.
-- Java compilation and classpath configuration.
-- Manual JAR dependency management.
-- JDBC and SQLite integration.
-- SQL operations (`CREATE`, `INSERT`, `SELECT`).
-- Exception handling and resource management.
-- Terminal UI development using Lanterna.
-- Git and GitHub workflows.
-
-## Project Goal
-
-Build a clean, fully functional Java 21 terminal diary application that allows developers to record and retrieve daily work notes using SQLite.
-
-The application will run locally, use manually managed JAR dependencies, and require no Maven or Gradle.
+The current folder layout and the purpose of each source package are described in [STRUCTURE.md](STRUCTURE.md). The build scripts still need to be set up, and the application features can be added gradually.
