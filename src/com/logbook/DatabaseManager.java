@@ -26,8 +26,6 @@ public class DatabaseManager {
                 stmt.execute("PRAGMA foreign_keys = ON");
             }
 
-            System.out.println("Database connected successfully!");
-
         } catch (Exception e) {
             throw new SQLException("Database initialization failed", e);
         }
@@ -54,7 +52,6 @@ public class DatabaseManager {
         try {
             if (connection != null && !connection.isClosed()) {
                 connection.close();
-                System.out.println("Database connection closed.");
             }
         } catch (SQLException e) {
             e.printStackTrace();
